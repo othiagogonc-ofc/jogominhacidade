@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid #2a74c6;outline-offset:2px}
 .place.target .placeart{outline:5px solid rgba(245,201,81,.55)}
 .place.correct .placeart{outline:5px solid rgba(63,182,110,.55)}
 .place.wrong .placeart{outline:5px solid rgba(215,83,96,.45)}
-.avatar{position:absolute;width:52px;height:52px;transform:translate(-50%,-50%);z-index:6;pointer-events:none;transition:transform .1s linear}
+.avatar{position:absolute;width:52px;height:52px;transform:translate(-50%,-90%);z-index:6;pointer-events:none;transition:transform .1s linear}
 .avatar svg{width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
 .bubble{position:absolute;left:18px;bottom:16px;background:#fff;border:1px solid #e8dbe1;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;color:#5e5160;box-shadow:0 8px 18px rgba(0,0,0,.08);max-width:min(330px,70%);z-index:7}
 .sidebar{padding:16px;position:sticky;top:10px}
@@ -186,6 +186,7 @@ const places={
   praca:{name:'Praça',x:660,y:352,bg:'#eef8ee'},
   ponto:{name:'Ponto de ônibus',x:924,y:352,bg:'#edf7fb'},
   hospital:{name:'Hospital',x:275,y:607,bg:'#f6eefb'},
+  shopping:{name:'Shopping',x:650,y:607,bg:'#fff0e5'},
   padaria:{name:'Padaria',x:924,y:607,bg:'#fff3e7'}
 };
 
@@ -201,7 +202,19 @@ const missions=[
   {text:'Onde compramos remédio? Vá até esse lugar.',target:'farmacia'},
   {text:'Onde estudamos? Vá até esse lugar.',target:'escola'},
   {text:'Onde esperamos o ônibus? Vá até esse lugar.',target:'ponto'},
-  {text:'Onde passeamos e brincamos? Vá até esse lugar.',target:'praca'}
+  {text:'Onde passeamos e brincamos? Vá até esse lugar.',target:'praca'},
+  {text:"Seu ônibus ainda não chegou. Onde você espera por ele?",target:"ponto"},
+  {text:"Você vai preparar o almoço e precisa comprar arroz, feijão e banana. Aonde vai?",target:"supermercado"},
+  {text:"Você quer pão quentinho para o café. Onde pode comprar?",target:"padaria"},
+  {text:"Onde você vai com um adulto para comprar o remédio que o médico pediu?",target:"farmacia"},
+  {text:"Sua avó está internada. Onde você vai visitá-la?",target:"hospital"},
+  {text:"Está chovendo. Você quer ver tênis em várias lojas sem se molhar. Aonde vai?",target:"shopping"},
+  {text:"Você colocou o caderno na mochila. Onde vai encontrar sua professora?",target:"escola"},
+  {text:"Seu amigo está esperando você perto das árvores. Vocês vão brincar de bola ao ar livre. Onde ele está?",target:"praca"},
+  {text:"Está na hora de dormir. Onde fica a sua cama?",target:"casa"},
+  {text:"Você quer pegar o ônibus. Onde deve esperar por ele?",target:"ponto"},
+  {text:"Você quer brincar lá fora. Onde tem árvores e bancos para sentar?",target:"praca"},
+  {text:"Você quer comprar arroz, feijão e leite. Onde pode comprar tudo isso?",target:"supermercado"}
 ];
 
 const mapwrap=document.getElementById('mapwrap');
@@ -226,6 +239,7 @@ function placeArt(id){
     praca:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="66" width="56" height="8" rx="4" fill="#a67c52"/><rect x="18" y="73" width="8" height="15" fill="#7a5d43"/><rect x="74" y="73" width="8" height="15" fill="#7a5d43"/><rect x="54" y="31" width="6" height="30" fill="#8a6844"/><circle cx="57" cy="26" r="16" fill="#79c26a" stroke="#58a650" stroke-width="3"/><path d="M15 80 Q30 60 45 80" fill="none" stroke="#8fc1e8" stroke-width="4"/><path d="M34 80 Q49 60 64 80" fill="none" stroke="#8fc1e8" stroke-width="4"/></svg>`,
     ponto:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="23" width="9" height="58" fill="#6f8198"/><rect x="31" y="28" width="40" height="26" rx="4" fill="#bdddff" stroke="#7ea8cf" stroke-width="3"/><rect x="37" y="54" width="28" height="22" rx="3" fill="#eaf5ff" stroke="#9ec1df"/><circle cx="55" cy="39" r="8" fill="#4d8fd3"/><path d="M43 65 H59" stroke="#7b94ad" stroke-width="3"/><text x="51" y="41.5" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">BUS</text></svg>`,
     hospital:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="16" y="24" width="68" height="56" rx="5" fill="#f4ebfb" stroke="#b294ca" stroke-width="3"/><rect x="28" y="52" width="14" height="28" fill="#fff" stroke="#bfa8d5"/><rect x="55" y="52" width="17" height="12" fill="#fff" stroke="#bfa8d5"/><rect x="42" y="31" width="16" height="7" fill="#d6586b"/><rect x="46.5" y="26" width="7" height="17" fill="#d6586b"/><text x="50" y="73" text-anchor="middle" font-size="8" font-weight="900" fill="#6b547f">HOSPITAL</text></svg>`,
+    shopping:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="28" width="80" height="53" rx="5" fill="#f2d8bd" stroke="#a97a63" stroke-width="3"/><rect x="33" y="18" width="34" height="16" rx="4" fill="#bf847b" stroke="#a06d65" stroke-width="2"/><text x="50" y="29" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">SHOP</text><rect x="17" y="45" width="18" height="22" rx="2" fill="#c8e3f4" stroke="#86aabb" stroke-width="2"/><rect x="65" y="45" width="18" height="22" rx="2" fill="#c8e3f4" stroke="#86aabb" stroke-width="2"/><rect x="40" y="46" width="20" height="35" rx="3" fill="#e6f4fa" stroke="#86aabb" stroke-width="2"/><path d="M50 47v33M11 39h78" fill="none" stroke="#a97a63" stroke-width="2"/></svg>`,
     padaria:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="28" width="72" height="50" rx="5" fill="#f6e1c1" stroke="#bb9161" stroke-width="3"/><path d="M14 28 H86 V45 H14Z" fill="#fff4e0"/><path d="M14 28 Q20 16 27 28 T40 28 T53 28 T66 28 T79 28" fill="#e38b53"/><text x="50" y="41" text-anchor="middle" font-size="8" font-weight="900" fill="#83563b">PADARIA</text><path d="M28 57 C28 47 43 47 43 57 C43 68 28 68 28 57Z" fill="#cf8b45"/><path d="M52 58 C52 46 72 46 72 58 C72 70 52 70 52 58Z" fill="#cf8b45"/></svg>`
   };
   return art[id]||'';
@@ -254,10 +268,8 @@ function renderMap(){
 }
 
 function setAvatarTo(placeId){
-  const p=places[placeId];
-  avatar.style.left=p.x/10+'%';
-  avatar.style.top=p.y/7+'%';
-  currentPlaceEl.textContent=p.name;
+  positionAvatar(streetStop(places[placeId]));
+  currentPlaceEl.textContent=places[placeId].name;
 }
 
 function clearPlaceStates(){
@@ -312,44 +324,90 @@ function onPlaceClick(id){
   }
 }
 
-function buildPath(fromId,toId){
-  const a=places[fromId], b=places[toId];
-  return [
-    {x:a.x,y:a.y},
-    {x:a.x,y:b.y},
-    {x:b.x,y:b.y}
-  ];
+// Centro das ruas, nas mesmas coordenadas do SVG do mapa.
+const verticalStreets = [150, 500, 820];
+const horizontalStreets = [210, 470];
+const intersections = verticalStreets.flatMap(x => horizontalStreets.map(y => ({x, y})));
+
+function distance(a, b) {
+  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 
-function moveAvatar(targetId,onDone){
-  state.moving=true;
-  const path=buildPath(state.current,targetId);
-  let segment=0;
-  let start=path[0];
-  let end=path[1];
-  let t=0;
-  const speed=0.012;
+// O boneco espera na rua mais próxima do local escolhido.
+function streetStop(place) {
+  const stops = [
+    ...verticalStreets.map(x => ({x, y: place.y})),
+    ...horizontalStreets.map(y => ({x: place.x, y}))
+  ];
+  return stops.reduce((closest, stop) =>
+    distance(place, stop) < distance(place, closest) ? stop : closest
+  );
+}
 
-  function step(){
-    t+=speed;
-    if(t>=1){
-      t=0;
-      segment++;
-      if(segment>=path.length-1){
-        avatar.style.left=end.x/10+'%';
-        avatar.style.top=end.y/7+'%';
-        state.moving=false;
-        onDone&&onDone();
+function sameStreet(a, b) {
+  return (a.x === b.x && verticalStreets.includes(a.x)) ||
+         (a.y === b.y && horizontalStreets.includes(a.y));
+}
+
+function buildPath(fromId, toId) {
+  const start = streetStop(places[fromId]);
+  const end = streetStop(places[toId]);
+  if (sameStreet(start, end)) return [start, end];
+
+  // Nesta malha, duas esquinas bastam para ligar quaisquer duas ruas.
+  let shortest;
+  let shortestDistance = Infinity;
+  for (const first of intersections) {
+    if (!sameStreet(start, first)) continue;
+    for (const last of intersections) {
+      if (!sameStreet(first, last) || !sameStreet(last, end)) continue;
+      const length = distance(start, first) + distance(first, last) + distance(last, end);
+      if (length < shortestDistance) {
+        shortest = [start, first, last, end];
+        shortestDistance = length;
+      }
+    }
+  }
+  return shortest;
+}
+
+function positionAvatar({x, y}) {
+  avatar.style.left = x / 10 + '%';
+  avatar.style.top = y / 7 + '%';
+}
+
+function moveAvatar(targetId, onDone) {
+  const path = buildPath(state.current, targetId);
+  const speed = 420; // Unidades do mapa por segundo.
+  let segment = 0;
+  let travelled = 0;
+  let previousTime;
+  state.moving = true;
+
+  function step(now) {
+    if (previousTime !== undefined) {
+      travelled += Math.min(now - previousTime, 50) * speed / 1000;
+    }
+    previousTime = now;
+    while (segment < path.length - 1) {
+      const start = path[segment];
+      const end = path[segment + 1];
+      const length = distance(start, end);
+      if (travelled < length) {
+        const fraction = travelled / length;
+        positionAvatar({
+          x: start.x + (end.x - start.x) * fraction,
+          y: start.y + (end.y - start.y) * fraction
+        });
+        requestAnimationFrame(step);
         return;
       }
-      start=path[segment];
-      end=path[segment+1];
+      travelled -= length;
+      segment++;
     }
-    const x=start.x+(end.x-start.x)*t;
-    const y=start.y+(end.y-start.y)*t;
-    avatar.style.left=x/10+'%';
-    avatar.style.top=y/7+'%';
-    requestAnimationFrame(step);
+    positionAvatar(path[path.length - 1]);
+    state.moving = false;
+    onDone?.();
   }
   requestAnimationFrame(step);
 }
