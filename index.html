@@ -186,7 +186,7 @@ const places={
   praca:{name:'Praça',x:660,y:352,bg:'#eef8ee'},
   ponto:{name:'Ponto de ônibus',x:924,y:352,bg:'#edf7fb'},
   hospital:{name:'Hospital',x:275,y:607,bg:'#f6eefb'},
-  shopping:{name:'Shopping',x:650,y:607,bg:'#fff0e5'},
+  shopping:{name:'Shopping',x:650,y:607,bg:'#fff0e5',stop:{x:500,y:607}},
   padaria:{name:'Padaria',x:924,y:607,bg:'#fff3e7'}
 };
 
@@ -335,6 +335,7 @@ function distance(a, b) {
 
 // O boneco espera na rua mais próxima do local escolhido.
 function streetStop(place) {
+  if (place.stop) return place.stop;
   const stops = [
     ...verticalStreets.map(x => ({x, y: place.y})),
     ...horizontalStreets.map(y => ({x: place.x, y}))
